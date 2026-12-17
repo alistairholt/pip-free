@@ -41,7 +41,7 @@ The real proof is dragging a PiP window and dropping it mid-screen without ⌘; 
 ## Gotchas
 
 - `killall PIPAgent` (and `uninstall.sh`) closes any open PiP window. Check none is open first (list on-screen windows owned by `PIPAgent` via `CGWindowListCopyWindowInfo`).
-- `xcodebuild`/`lldb` need `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`; `xcode-select` points at the Command Line Tools.
+- `lldb` runs with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`, so it works even when `xcode-select` points at the Command Line Tools.
 - The first `lldb` attach under launchd takes ~10 s, so the watcher patches a fresh PIPAgent a few seconds late.
-- Attaching works without prompts only because developer mode is on and SIP debugging restrictions are off on this Mac. Never add `sudo` or anything that raises a password or TCC prompt.
+- Attaching works without prompts only when developer mode is on and SIP debugging restrictions are off (README "Requirements"). Never add `sudo` or anything that raises a password or TCC prompt.
 - This repo is public. Keep usernames and absolute home paths out of committed files; scripts use `$HOME` and the script's own directory.

@@ -2,7 +2,7 @@
 
 Stops macOS Picture in Picture snapping to a corner. A dropped PiP window stays where you drop it, as if you had held ⌘ while dragging. Works for every app that uses the system PiP (Safari, QuickTime, TV, …).
 
-This is a personal hack for one Mac. It patches a running Apple process in memory, so it needs a Mac where that is allowed (see [Requirements](#requirements)). It can't ship in an app.
+This is a personal hack. It patches a running Apple process in memory, so it only works on a Mac set up to allow that (see [Requirements](#requirements)). It can't ship in an app.
 
 ## Use
 
@@ -14,11 +14,13 @@ This is a personal hack for one Mac. It patches a running Apple process in memor
 
 Log: `~/Library/Logs/pip-free.log`. Undo for the moment: `killall PIPAgent`.
 
+The watcher patches a new PIPAgent a few seconds after it starts, so a drop in those first seconds can still snap.
+
 ## Requirements
 
 - Xcode at `/Applications/Xcode.app` (for `lldb`).
 - Developer mode on and the user in `_developer`, so attaching needs no password (`DevToolsSecurity -status`).
-- SIP's debugging restrictions off, so `lldb` can attach to an Apple binary. On this Mac `csrutil status` shows a custom configuration with "Debugging Restrictions: disabled".
+- SIP's debugging restrictions off, so `lldb` can attach to an Apple binary. `csrutil status` should show "Debugging Restrictions: disabled".
 
 ## How it works
 
@@ -43,7 +45,7 @@ Addresses are for **macOS 26.5**, PIPAgent SHA-256 `f7813d545a2a4f95bd887160a521
 
 If the log says `PIPAgent changed`:
 
-1. Open the new `PIPAgent` binary in a disassembler (Hopper via REA was used here).
+1. Open the new `PIPAgent` binary in a disassembler such as Hopper.
 2. Find `-[_TtC8PIPAgent13PIPController windowDidEndDragging:]` and follow it to the function that calls `modifierFlags` and tests bit 20 (`0x100000`, Command).
 3. Put that instruction's file address, its current encoding and the encoding of a `b` to the same target into `FILE_ADDR`, `EXPECTED` and `PATCHED` in `pip-free.sh`, plus the new hash in `EXPECTED_SHA`.
 4. Run `./pip-free.sh`, drag a PiP window without ⌘, then `./install.sh`.
@@ -52,8 +54,3 @@ If the log says `PIPAgent changed`:
 
 - Patched PIPAgent pid 27218: a Safari PiP window stayed where it was dropped without ⌘.
 - `killall PIPAgent` → new pid 43720 at a different slide; the LaunchAgent patched it about 5 s later (`patched at 0x102461848`).
-
-## Not checked
-
-- Whether moving to another display, changing screens or resizing still re-anchors the window to a corner.
-- A drop in the first few seconds after a fresh PIPAgent starts may still snap, before the watcher patches it.
